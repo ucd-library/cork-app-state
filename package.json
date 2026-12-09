@@ -1,11 +1,28 @@
 {
   "name": "@ucd-lib/cork-app-state",
-  "version": "3.2.0",
-  "description": "Base AppStateModel class",
+  "version": "4.0.0",
+  "description": "Routing and app-wide state for single-page apps (SPAs) built with cork-app-utils.",
   "main": "index.js",
   "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./controllers": "./controllers/index.js",
+    "./*": "./*"
+  },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ucd-library/cork-app-state.git"
+  },
+  "corkTheme": {
+    "title": "Cork App State",
+    "docs": ["index.js", "lib/*.js", "controllers/*.js", "!lib/globalOnClick.js", "!controllers/index.js"],
+    "guides": ["README.md"]
+  },
+  "peerDependencies": {
+    "@ucd-lib/cork-app-utils": ">=6.0.0"
   },
   "author": "jrmerz@ucdavis.edu",
   "license": "MIT"
