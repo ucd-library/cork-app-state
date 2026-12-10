@@ -167,6 +167,25 @@ _onSatireChange(e) {
 }
 ```
 
+[ScrollController](https://cork-theme.library.ucdavis.edu/extensions/cork-app-state/ScrollController) manages the window's scroll across page changes: a new page starts at the top, and back, forward and reload return to where you were. It needs no setup. A page calls `restore()` once its content has rendered:
+
+```js
+import { ScrollController } from '@ucd-lib/cork-app-state/controllers';
+
+constructor() {
+  super();
+  this.ctl = { scroll: new ScrollController(this) };
+  this._injectModel('BookModel');
+}
+
+async _onBookGetUpdate(e) {
+  if ( e.state !== 'loaded' ) return;
+  this.book = e.payload;
+  await this.updateComplete;
+  this.ctl.scroll.restore();
+}
+```
+
 ## With cork-theme
 
 cork-theme's elements follow the AppStateModel's location by themselves when it's registered, e.g. `cork-header` closes its nav tray on each new page. See [Cork App Utils with cork-theme](https://cork-theme.library.ucdavis.edu/extensions/cork-app-utils).
