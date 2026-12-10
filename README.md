@@ -139,6 +139,34 @@ _onAppStateUpdate(e) {
 }
 ```
 
+[QueryStringController](https://cork-theme.library.ucdavis.edu/extensions/cork-app-state/QueryStringController) keeps a typed copy of the URL's query string, e.g. a search page's filters, paging and sort. Changes to it are written back to the URL:
+
+```js
+import { AppComponentController, QueryStringController } from '@ucd-lib/cork-app-state/controllers';
+
+constructor() {
+  super();
+  this.ctl = {
+    appComponent: new AppComponentController(this),
+    qs: new QueryStringController(this, { types: { subjects: 'array', available: 'boolean' } })
+  };
+  this._injectModel('AppStateModel', 'BookModel');
+}
+
+// e.g. /search?q=jeeves&subjects=fiction,humor&available=true
+async _onAppStateUpdate(e) {
+  if ( !this.ctl.appComponent.isOnActivePage ) return;
+  await this.ctl.qs.updateComplete;
+  this.BookModel.search(this.ctl.qs.getQuery());
+}
+
+// e.g. from a checkbox: goes to /search?q=jeeves&subjects=fiction,humor,satire&available=true
+_onSatireChange(e) {
+  if ( e.target.checked ) this.ctl.qs.addArrayValue('subjects', 'satire');
+  else this.ctl.qs.removeArrayValue('subjects', 'satire');
+}
+```
+
 ## With cork-theme
 
 cork-theme's elements follow the AppStateModel's location by themselves when it's registered, e.g. `cork-header` closes its nav tray on each new page. See [Cork App Utils with cork-theme](https://cork-theme.library.ucdavis.edu/extensions/cork-app-utils).
