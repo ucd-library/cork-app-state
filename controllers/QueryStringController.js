@@ -219,6 +219,17 @@ export default class QueryStringController {
   }
 
   /**
+   * @description Sets this controller's types (opts.types), e.g. once an element knows which filters it has, and re-reads the
+   * current URL with them. The app-wide types still apply underneath.
+   * @param {Object} types - { key: 'array'|'boolean'|'number' }
+   * @example
+   * this.ctl.qs.types = { subjects: 'array', year: 'number' };
+   */
+  set types(types){
+    this._setOpt('types', types, { resync: true });
+  }
+
+  /**
    * @description The page size when the URL doesn't give one: opts.perPage, or the app-wide default.
    * @returns {Number}
    */
@@ -227,11 +238,45 @@ export default class QueryStringController {
   }
 
   /**
+   * @description Sets this controller's page size (opts.perPage), used when the URL doesn't give one, and re-renders the host.
+   * @param {Number} perPage - Items per page.
+   */
+  set perPage(perPage){
+    this._setOpt('perPage', perPage);
+  }
+
+  /**
    * @description The names of the query keys with special handling: the app-wide keys, with opts.keys over them.
    * @returns {Object} { page, perPage, sort }
    */
   get keys(){
     return { ...QueryStringController.defaults.keys, ...(this.opts.keys || {}) };
+  }
+
+  /**
+   * @description Sets this controller's special key names (opts.keys), and re-reads the current URL with them. The app-wide
+   * names still apply to any key not given.
+   * @param {Object} keys - { page, perPage, sort }
+   */
+  set keys(keys){
+    this._setOpt('keys', keys, { resync: true });
+  }
+
+  /**
+   * @description Sets one of the controller's options, without changing the object passed to the constructor, then re-reads the
+   * current URL (if asked, and the app has a location yet) or re-renders the host.
+   * @param {String} name - The option: 'types', 'perPage' or 'keys'.
+   * @param {*} value - Its new value.
+   * @param {Object} opts - Options.
+   * @param {Boolean} opts.resync - Re-read the query from the current location, since the option changes how it's parsed.
+   */
+  _setOpt(name, value, opts={}){
+    this.opts = { ...this.opts, [name]: value };
+    if ( opts.resync && this.AppStateModel?.store?.data?.location ) {
+      this.syncState();
+    } else {
+      this.host.requestUpdate();
+    }
   }
 
   /**
