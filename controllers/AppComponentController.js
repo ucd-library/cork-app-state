@@ -2,7 +2,7 @@ import { Registry } from '@ucd-lib/cork-app-utils';
 
 /**
  * @class AppComponentController
- * @description Lit controller that tells an element whether it's on the app's active page based on the app state. 
+ * @description Lit controller that tells an element/component whether it's on the app's active page based on the app state. 
  * Use it in elements inside a page to determine when to do work, such as a request through a cork model. 
  *
  * When the host connects, the controller finds its page: the nearest element with a page-id attribute, starting with the
@@ -10,7 +10,8 @@ import { Registry } from '@ucd-lib/cork-app-utils';
  * the app's AppStateModel sets (see its "A model" example).
  *
  * A page inside another page, e.g. tabs that also use page-id, is found first. Give the inner pages a different attribute,
- * or give the controller one with opts.pageAttribute.
+ * or give the controller one with opts.pageAttribute. For an element inside both, e.g. a tab inside a page, use two controllers:
+ * see the "Tabs inside a page" example.
  *
  * @param {LitElement} host - 'this' from a Lit element.
  * @param {Object} opts - Options.
@@ -79,6 +80,21 @@ import { Registry } from '@ucd-lib/cork-app-utils';
  * this.ctl = {
  *   appComponent: new AppComponentController(this, { pageAttribute: 'tab-id', stateKey: 'tab' })
  * };
+ *
+ * @example <caption>Tabs inside a page: two controllers</caption>
+ * // the app's AppStateModel sets both page and tab, e.g. /book/right-ho-jeeves/holdings: 'book' and 'holdings'.
+ * // The book page shows its tabs with its own cork-pages: <cork-pages selected=${this.tab} attr-for-selected="tab-id">
+ * // A tab's element finds the nearest page-id and the nearest tab-id separately, and loads only while both are showing
+ * this.ctl = {
+ *   page: new AppComponentController(this),
+ *   tab: new AppComponentController(this, { pageAttribute: 'tab-id', stateKey: 'tab' })
+ * };
+ *
+ * async _onAppStateUpdate(e) {
+ *   if ( !this.ctl.page.isOnActivePage || !this.ctl.tab.isOnActivePage ) return;
+ *   const res = await this.BookModel.getHoldings(e.location.path[1]);
+ *   this.holdings = res.state === 'loaded' ? res.payload : [];
+ * }
  */
 export default class AppComponentController {
 
